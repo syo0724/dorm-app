@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>寮費管理</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4ff;--card:#fff;
+  --pri:#2563eb;--pri-d:#1d4ed8;--pri-l:#eff6ff;
+  --grn:#16a34a;--grn-l:#dcfce7;
+  --red:#dc2626;--red-l:#fee2e2;
+  --yel:#d97706;--yel-l:#fef3c7;
+  --txt:#111827;--mut:#6b7280;--bdr:#e5e7eb;
+  --sh:0 1px 8px rgba(0,0,0,.07);--sh-lg:0 8px 32px rgba(0,0,0,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+.page{display:none;min-height:100vh;flex-direction:column;}
+.page.active{display:flex;}
+
+/* ── TOP ── */
+#pg-top{align-items:center;justify-content:center;padding:48px 24px;background:linear-gradient(145deg,#1e3a8a,#2563eb 60%,#60a5fa);}
+.top-logo{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:900;font-size:2.4rem;color:#fff;text-align:center;letter-spacing:-1px;margin-bottom:4px;}
+.top-sub{color:rgba(255,255,255,.6);font-size:.88rem;text-align:center;margin-bottom:52px;}
+.mode-cards{display:flex;flex-direction:column;gap:14px;width:100%;max-width:340px;}
+.mode-card{background:rgba(255,255,255,.13);backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.25);border-radius:20px;padding:22px 24px;cursor:pointer;transition:background .2s,transform .15s;display:flex;align-items:center;gap:18px;color:#fff;}
+.mode-card:hover{background:rgba(255,255,255,.22);transform:translateY(-2px);}
+.mc-icon{font-size:2.2rem;flex-shrink:0;}
+.mc-title{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:1.1rem;}
+.mc-desc{font-size:.76rem;opacity:.68;margin-top:2px;}
+
+/* ── LOGIN ── */
+#pg-login{align-items:center;justify-content:center;padding:40px 24px;background:var(--bg);}
+.login-box{background:var(--card);border-radius:24px;padding:36px 28px;width:100%;max-width:340px;box-shadow:var(--sh-lg);}
+.lb-t{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:1.3rem;color:var(--pri);margin-bottom:4px;}
+.lb-s{font-size:.82rem;color:var(--mut);margin-bottom:22px;}
+.fl{font-size:.8rem;font-weight:700;color:var(--mut);margin-bottom:5px;display:block;}
+.fi{width:100%;padding:12px 14px;border:1.5px solid var(--bdr);border-radius:12px;font-size:.95rem;font-family:inherit;outline:none;transition:border-color .2s;margin-bottom:14px;background:var(--bg);}
+.fi:focus{border-color:var(--pri);background:#fff;}
+.err{color:var(--red);font-size:.82rem;margin-bottom:8px;display:none;}
+.btn-pri{width:100%;padding:13px;border-radius:12px;border:none;background:var(--pri);color:#fff;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;transition:background .15s,transform .1s;box-shadow:0 3px 12px rgba(37,99,235,.3);}
+.btn-pri:hover{background:var(--pri-d);transform:translateY(-1px);}
+.btn-back{width:100%;padding:11px;border-radius:12px;border:1.5px solid var(--bdr);background:transparent;font-family:inherit;font-size:.88rem;cursor:pointer;margin-top:10px;color:var(--mut);}
+.btn-back:hover{background:var(--bg);}
+
+/* ── ADMIN ── */
+#pg-admin{background:var(--bg);}
+.ah{background:#1e3a8a;color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.ah-t{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:1.1rem;}
+.mn{display:flex;align-items:center;gap:8px;}
+.mn button{background:rgba(255,255,255,.18);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;transition:background .15s;}
+.mn button:hover{background:rgba(255,255,255,.3);}
+.mn-l{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:700;font-size:.98rem;min-width:105px;text-align:center;}
+.btn-lo{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);color:#fff;padding:6px 14px;border-radius:100px;font-size:.78rem;cursor:pointer;font-family:inherit;}
+.btn-lo:hover{background:rgba(255,255,255,.25);}
+.atabs{display:flex;background:rgba(0,0,0,.04);border-bottom:1px solid var(--bdr);}
+.atab{flex:1;padding:12px 8px;text-align:center;font-size:.85rem;font-weight:700;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;transition:all .15s;}
+.atab.on{color:var(--pri);border-bottom-color:var(--pri);background:var(--card);}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 16px 0;}
+.sbox{background:var(--card);border-radius:14px;padding:12px 10px;text-align:center;box-shadow:var(--sh);}
+.sn{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:1.8rem;line-height:1;}
+.sl{font-size:.7rem;color:var(--mut);margin-top:3px;}
+.sbox.sp .sn{color:var(--grn);}.sbox.su .sn{color:var(--red);}.sbox.st .sn{color:var(--pri);}
+.prog-wrap{padding:12px 16px 4px;}
+.prog-bg{background:var(--bdr);border-radius:100px;height:9px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#4ade80,#16a34a);border-radius:100px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+.prog-lbl{font-size:.74rem;color:var(--mut);text-align:right;margin-top:4px;}
+.ctrl{padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.sw{flex:1;min-width:130px;position:relative;}
+.sw input{width:100%;padding:9px 12px 9px 32px;border:1.5px solid var(--bdr);border-radius:100px;font-size:.86rem;font-family:inherit;background:var(--card);outline:none;transition:border-color .2s;}
+.sw input:focus{border-color:var(--pri);}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:.88rem;pointer-events:none;}
+.fset{display:flex;gap:5px;}
+.fb{padding:7px 11px;border-radius:100px;border:1.5px solid var(--bdr);background:var(--card);font-size:.77rem;font-family:inherit;cursor:pointer;transition:all .12s;font-weight:600;white-space:nowrap;}
+.fb.on{background:var(--pri);color:#fff;border-color:var(--pri);}
+.btn-add{padding:8px 16px;border-radius:100px;border:none;background:var(--pri);color:#fff;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;box-shadow:0 2px 8px rgba(37,99,235,.28);transition:opacity .15s;display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.btn-add:hover{opacity:.88;}
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:10px;padding:4px 16px 24px;}
+.rc{background:var(--card);border-radius:14px;padding:13px 11px;box-shadow:var(--sh);cursor:pointer;border:2px solid transparent;transition:border-color .12s,box-shadow .12s,transform .1s;position:relative;overflow:hidden;user-select:none;}
+.rc:hover{transform:translateY(-2px);box-shadow:var(--sh-lg);}
+.rc.paid{border-color:#bbf7d0;}.rc.unpaid{border-color:#fecaca;}.rc.partial{border-color:#fde68a;}
+.rc-badge{position:absolute;top:0;right:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:.9rem;border-radius:0 14px 0 14px;}
+.rc.paid .rc-badge{background:var(--grn-l);}.rc.unpaid .rc-badge{background:var(--red-l);}.rc.partial .rc-badge{background:var(--yel-l);}
+.rc-room{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:.95rem;color:var(--pri);}
+.rc-name{font-size:.86rem;font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 24px);}
+.rc-chip{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:100px;margin-top:4px;}
+.rc.paid .rc-chip{background:var(--grn-l);color:var(--grn);}.rc.unpaid .rc-chip{background:var(--red-l);color:var(--red);}.rc.partial .rc-chip{background:var(--yel-l);color:var(--yel);}
+.rc-date{font-size:.68rem;color:var(--mut);margin-top:2px;}
+.empty-st{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px;font-size:.9rem;}
+
+/* ── BILLS TAB ── */
+.bill-section{padding:14px 16px 24px;}
+.bill-sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.bill-st{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:1rem;}
+/* hint bar */
+.bill-hint{background:var(--pri-l);border-radius:10px;padding:8px 12px;font-size:.76rem;color:var(--pri);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.bill-list{display:flex;flex-direction:column;gap:8px;}
+
+/* bill card – long-press / right-click support */
+.bill-card{
+  background:var(--card);border-radius:14px;padding:14px 16px;
+  box-shadow:var(--sh);cursor:pointer;
+  border-left:4px solid var(--pri);
+  transition:box-shadow .15s,transform .12s,opacity .2s;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+  position:relative;
+}
+.bill-card:hover{box-shadow:var(--sh-lg);transform:translateY(-1px);}
+.bill-card.inactive-card{border-left-color:var(--mut);opacity:.6;}
+.bill-card.pressing{transform:scale(.97);box-shadow:var(--sh);}
+.bc-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.bc-name{font-weight:700;font-size:.95rem;}
+.bc-amount{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:1rem;color:var(--pri);white-space:nowrap;}
+.bc-desc{font-size:.78rem;color:var(--mut);margin-top:3px;}
+.bc-meta{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.bc-chip{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:100px;}
+.bc-chip.active{background:var(--grn-l);color:var(--grn);}
+.bc-chip.inactive{background:var(--bdr);color:var(--mut);}
+.bp-mini{flex:1;min-width:80px;}
+.bp-bg{background:var(--bdr);border-radius:100px;height:6px;overflow:hidden;}
+.bp-fill{height:100%;background:linear-gradient(90deg,#60a5fa,#2563eb);border-radius:100px;transition:width .4s;}
+.bp-lbl{font-size:.68rem;color:var(--mut);margin-top:2px;}
+.bill-empty{text-align:center;color:var(--mut);padding:40px 20px;font-size:.9rem;}
+
+/* ── CONTEXT MENU ── */
+.ctx-menu{
+  position:fixed;z-index:500;
+  background:var(--card);border-radius:14px;
+  box-shadow:0 8px 40px rgba(0,0,0,.18);
+  min-width:180px;overflow:hidden;
+  opacity:0;transform:scale(.9) translateY(-4px);
+  pointer-events:none;
+  transition:opacity .15s,transform .15s;
+}
+.ctx-menu.open{opacity:1;transform:scale(1) translateY(0);pointer-events:all;}
+.ctx-item{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;font-size:.9rem;font-weight:600;transition:background .12s;}
+.ctx-item:hover{background:var(--bg);}
+.ctx-item.ctx-danger{color:var(--red);}
+.ctx-item.ctx-danger:hover{background:var(--red-l);}
+.ctx-sep{height:1px;background:var(--bdr);margin:2px 0;}
+
+/* ── BILL DETAIL ── */
+.bdl{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto;}
+.bdl-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:var(--bg);font-size:.86rem;gap:8px;}
+.bdl-name{font-weight:500;flex:1;}
+.bdl-s{font-size:.74rem;font-weight:700;padding:2px 8px;border-radius:100px;white-space:nowrap;}
+.bdl-s.paid{background:var(--grn-l);color:var(--grn);}
+.bdl-s.unpaid{background:var(--red-l);color:var(--red);}
+.bdl-toggle{padding:5px 10px;border-radius:8px;border:1.5px solid var(--bdr);background:var(--card);font-size:.74rem;cursor:pointer;font-family:inherit;font-weight:600;white-space:nowrap;}
+.bdl-toggle:hover{border-color:var(--pri);color:var(--pri);}
+
+/* ── RESIDENT PAGE ── */
+#pg-resident{background:linear-gradient(160deg,#eff6ff,#f0f4ff);align-items:center;justify-content:flex-start;}
+.res-wrap{width:100%;max-width:420px;margin:0 auto;padding:28px 18px 48px;}
+.res-hdr{text-align:center;margin-bottom:22px;}
+.res-icon-big{font-size:2.8rem;margin-bottom:6px;}
+.res-title{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:900;font-size:1.55rem;color:var(--pri);margin-bottom:3px;}
+.res-sub{font-size:.83rem;color:var(--mut);}
+.m-badge{display:inline-block;background:var(--pri-l);color:var(--pri);font-weight:700;font-size:.8rem;padding:4px 12px;border-radius:100px;margin-bottom:18px;}
+.name-card{background:var(--card);border-radius:18px;padding:20px 18px;box-shadow:var(--sh-lg);margin-bottom:14px;}
+.name-card-t{font-weight:700;font-size:.9rem;margin-bottom:10px;}
+.ni{width:100%;padding:12px 14px;border:1.5px solid var(--bdr);border-radius:12px;font-size:1rem;font-family:inherit;outline:none;transition:border-color .2s;margin-bottom:10px;}
+.ni:focus{border-color:var(--pri);}
+.btn-search{width:100%;padding:12px;border-radius:12px;border:none;background:var(--pri);color:#fff;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;transition:background .15s;}
+.btn-search:hover{background:var(--pri-d);}
+.not-found{text-align:center;color:var(--red);font-size:.86rem;padding:10px;display:none;}
+.multi-card{background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--sh-lg);margin-bottom:14px;display:none;}
+.multi-card.show{display:block;}
+.match-list{display:flex;flex-direction:column;gap:7px;margin-top:10px;}
+.match-item{padding:11px 14px;border-radius:11px;border:1.5px solid var(--bdr);cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:border-color .15s,background .15s;}
+.match-item:hover{border-color:var(--pri);background:var(--pri-l);}
+.mi-name{font-weight:600;font-size:.92rem;}
+.mi-room{font-size:.78rem;color:var(--mut);}
+.result-outer{display:none;}
+.result-outer.show{display:block;}
+.user-card{background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--sh-lg);margin-bottom:12px;}
+.user-who{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:1.15rem;margin-bottom:2px;}
+.user-room{font-size:.82rem;color:var(--mut);margin-bottom:14px;}
+.pay-items{display:flex;flex-direction:column;gap:10px;}
+
+/* pay item card */
+.pay-item{border-radius:13px;overflow:visible;border:1.5px solid var(--bdr);background:#fff;}
+.pay-item.paid{border-color:#bbf7d0;}
+.pay-item.unpaid{border-color:#fecaca;}
+.pi-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;gap:10px;}
+.pi-l{display:flex;align-items:center;gap:10px;flex:1;min-width:0;}
+.pi-ico{font-size:1.3rem;flex-shrink:0;}
+.pi-info{min-width:0;}
+.pi-name{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pi-hint{font-size:.72rem;color:var(--mut);margin-top:1px;}
+.pi-r{flex-shrink:0;}
+.pi-sbadge{display:flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;padding:5px 10px;border-radius:8px;white-space:nowrap;}
+.pi-sbadge.paid{background:var(--grn-l);color:var(--grn);}
+.pi-sbadge.unpaid{background:var(--red-l);color:var(--red);}
+
+/* amount input area */
+.pi-amount-area{padding:0 14px 12px;}
+.pi-amount-row{display:flex;align-items:center;gap:8px;}
+.pi-amount-label{font-size:.8rem;font-weight:700;color:var(--mut);white-space:nowrap;}
+.pi-amount-input{
+  flex:1;padding:9px 12px;
+  border:1.5px solid var(--bdr);border-radius:10px;
+  font-size:.95rem;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:700;
+  outline:none;transition:border-color .2s;text-align:right;
+  background:var(--bg);
+}
+.pi-amount-input:focus{border-color:var(--pri);background:#fff;}
+.pi-amount-yen{font-size:.88rem;color:var(--mut);font-weight:700;}
+.pi-amount-fixed{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:1rem;color:var(--pri);margin-left:auto;}
+
+.btn-report{width:calc(100% - 28px);margin:0 14px 12px;padding:11px;border-radius:10px;border:none;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:0 3px 10px rgba(22,163,74,.3);transition:opacity .15s,transform .1s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-report:hover{opacity:.9;transform:translateY(-1px);}
+.btn-report:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+.pi-paid-note{width:calc(100% - 28px);margin:0 14px 12px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
+.pi-paid-note-text{font-size:.78rem;color:var(--grn);font-weight:700;}
+.btn-cancel-report{padding:5px 12px;border-radius:8px;border:1.5px solid #fecaca;background:transparent;color:var(--red);font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;transition:background .12s;white-space:nowrap;}
+.btn-cancel-report:hover{background:var(--red-l);}
+.pi-paid-amount{color:var(--pri);margin-left:4px;}
+.no-bills-msg{text-align:center;color:var(--mut);padding:24px;font-size:.86rem;background:var(--card);border-radius:14px;margin-bottom:12px;}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--card);border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.17);transform:translateY(24px);transition:transform .25s cubic-bezier(.4,0,.2,1);max-height:90vh;overflow-y:auto;}
+.overlay.open .modal{transform:translateY(0);}
+.modal.wide{max-width:480px;}
+.mo-t{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:1.1rem;color:var(--pri);margin-bottom:18px;}
+.mr{margin-bottom:12px;}
+.sgl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.so{padding:9px 4px;border-radius:10px;border:2px solid var(--bdr);text-align:center;cursor:pointer;font-size:.75rem;font-weight:700;transition:all .12s;line-height:1.4;}
+.so.paid{border-color:#bbf7d0;background:var(--grn-l);color:var(--grn);}
+.so.unpaid{border-color:#fecaca;background:var(--red-l);color:var(--red);}
+.so.partial{border-color:#fde68a;background:var(--yel-l);color:var(--yel);}
+.so.on.paid{background:var(--grn);color:#fff;}
+.so.on.unpaid{background:var(--red);color:#fff;}
+.so.on.partial{background:var(--yel);color:#fff;}
+.mo-actions{display:flex;gap:8px;margin-top:16px;}
+.btn-mc{flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--bdr);background:transparent;font-family:inherit;font-size:.86rem;cursor:pointer;}
+.btn-ms{flex:2;padding:11px;border-radius:10px;border:none;background:var(--pri);color:#fff;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:0 2px 8px rgba(37,99,235,.25);}
+.btn-md{padding:11px 13px;border-radius:10px;border:1.5px solid #fecaca;background:transparent;color:var(--red);font-family:inherit;font-size:.82rem;cursor:pointer;}
+.btn-md:hover{background:var(--red-l);}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;}
+.toggle-label{font-size:.88rem;font-weight:600;}
+.toggle-sw{position:relative;width:44px;height:24px;flex-shrink:0;}
+.toggle-sw input{opacity:0;width:0;height:0;}
+.toggle-sw span{position:absolute;inset:0;background:var(--bdr);border-radius:100px;cursor:pointer;transition:.3s;}
+.toggle-sw span:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;}
+.toggle-sw input:checked+span{background:var(--pri);}
+.toggle-sw input:checked+span:before{transform:translateX(20px);}
+
+/* icon picker */
+.cp{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;cursor:pointer;border:2px solid transparent;font-size:1.2rem;transition:transform .12s,border-color .12s;}
+.cp:hover{transform:scale(1.1);}
+.cp.on{border-color:var(--pri);background:var(--pri-l);}
+
+/* ── LOADING ── */
+#loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.75);backdrop-filter:blur(3px);z-index:999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;}
+.loading-spinner{width:40px;height:40px;border:4px solid var(--bdr);border-top-color:var(--pri);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+@keyframes popIn{0%{transform:scale(.75);opacity:0;}70%{transform:scale(1.05);}100%{transform:scale(1);opacity:1;}}
+.pop{animation:popIn .35s cubic-bezier(.4,0,.2,1) forwards;}
+
+/* overlay backdrop for ctx menu close */
+#ctx-backdrop{position:fixed;inset:0;z-index:499;display:none;}
+#ctx-backdrop.open{display:block;}
+</style>
+</head>
+<body>
+
+<div id="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div style="font-size:.88rem;color:var(--mut);font-weight:600;">読み込み中...</div>
+</div>
+
+<!-- ══ TOP ══ -->
+<div id="pg-top" class="page active">
+  <div class="top-logo">🏠 寮費管理</div>
+  <div class="top-sub">どちらのモードで使いますか？</div>
+  <div class="mode-cards">
+    <div class="mode-card" onclick="go('pg-resident')">
+      <div class="mc-icon">👨‍👩‍👦</div>
+      <div><div class="mc-title">保護者として申告する</div><div class="mc-desc">名前を入力して支払いを報告</div></div>
+    </div>
+    <div class="mode-card" onclick="go('pg-login')">
+      <div class="mc-icon">🔑</div>
+      <div><div class="mc-title">管理人としてログイン</div><div class="mc-desc">全体の管理・費用項目の設定</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOGIN ══ -->
+<div id="pg-login" class="page">
+  <div class="login-box">
+    <div class="lb-t">🔑 管理人ログイン</div>
+    <div class="lb-s">パスワードを入力してください</div>
+    <label class="fl">パスワード</label>
+    <input class="fi" id="pw" type="password" placeholder="パスワード" onkeydown="if(event.key==='Enter')tryLogin()">
+    <div class="err" id="pw-err">パスワードが違います</div>
+    <button class="btn-pri" onclick="tryLogin()">ログイン</button>
+    <button class="btn-back" onclick="go('pg-top')">← 戻る</button>
+  </div>
+</div>
+
+<!-- ══ ADMIN ══ -->
+<div id="pg-admin" class="page">
+  <div class="ah">
+    <div class="ah-t">📋 管理ダッシュボード</div>
+    <div class="mn">
+      <button onclick="chMonth(-1)">‹</button>
+      <div class="mn-l" id="admin-mlbl"></div>
+      <button onclick="chMonth(1)">›</button>
+    </div>
+    <button class="btn-lo" onclick="go('pg-top')">ログアウト</button>
+  </div>
+
+  <div class="atabs">
+    <div class="atab on" id="tab-members" onclick="switchTab('members')">👥 住民管理</div>
+    <div class="atab" id="tab-bills" onclick="switchTab('bills')">💰 費用項目</div>
+  </div>
+
+  <!-- members -->
+  <div id="tc-members">
+    <div class="stats-row">
+      <div class="sbox sp"><div class="sn" id="a-paid">0</div><div class="sl">✅ 振込済</div></div>
+      <div class="sbox su"><div class="sn" id="a-unpaid">0</div><div class="sl">❌ 未払い</div></div>
+      <div class="sbox st"><div class="sn" id="a-total">0</div><div class="sl">👥 合計</div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-bg"><div class="prog-fill" id="a-prog" style="width:0%"></div></div>
+      <div class="prog-lbl" id="a-prog-lbl">0%</div>
+    </div>
+    <div class="ctrl">
+      <div class="sw"><span class="si">🔍</span><input type="text" id="a-search" placeholder="名前・部屋番号で検索" oninput="renderAdmin()"></div>
+      <div class="fset">
+        <button class="fb on" onclick="setFilter('all',this)">全員</button>
+        <button class="fb" onclick="setFilter('unpaid',this)">未払い</button>
+        <button class="fb" onclick="setFilter('paid',this)">済み</button>
+      </div>
+      <button class="btn-add" onclick="openResModal()">＋ 追加</button>
+    </div>
+    <div class="rg" id="admin-grid"></div>
+  </div>
+
+  <!-- bills -->
+  <div id="tc-bills" style="display:none">
+    <div class="bill-section">
+      <div class="bill-sh">
+        <div class="bill-st">費用項目一覧</div>
+        <button class="btn-add" onclick="openBillModal()">＋ 新規追加</button>
+      </div>
+      <div class="bill-hint">
+        📱 長押し（PCは右クリック）でメニューを表示できます
+      </div>
+      <div class="bill-list" id="bill-list"></div>
+      <div class="bill-empty" id="bill-empty" style="display:none">費用項目がまだありません<br><span style="font-size:.8rem;color:var(--mut)">「＋ 新規追加」から作成してください</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESIDENT ══ -->
+<div id="pg-resident" class="page">
+  <div class="res-wrap">
+    <button class="btn-back" style="width:auto;padding:8px 16px;margin-bottom:18px" onclick="go('pg-top')">← 戻る</button>
+    <div class="res-hdr">
+      <div class="res-icon-big">👨‍👩‍👦</div>
+      <div class="res-title">支払い申告</div>
+      <div class="res-sub">お子さんの名前を入力して支払い状況を確認・申告してください</div>
+    </div>
+    <div class="m-badge" id="res-mbadge"></div>
+
+    <div class="name-card">
+      <div class="name-card-t">お子さんの名前を入力してください</div>
+      <input class="ni" id="res-ni" type="text" placeholder="例：田中 太郎" oninput="onNiInput()">
+      <button class="btn-search" onclick="searchRes()">検索する</button>
+    </div>
+
+    <div class="not-found" id="res-nf">名前が見つかりませんでした。管理人に連絡してください。</div>
+
+    <div class="multi-card" id="res-multi">
+      <div style="font-weight:700">複数の候補が見つかりました</div>
+      <div class="match-list" id="res-matches"></div>
+    </div>
+
+    <div class="result-outer" id="res-result">
+      <div class="user-card" id="user-card">
+        <div class="user-who" id="res-who"></div>
+        <div class="user-room" id="res-room-lbl"></div>
+        <div class="pay-items" id="res-pay-items"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODALS ══ -->
+
+<!-- resident modal -->
+<div class="overlay" id="res-modal" onclick="hov(event,'res-modal')">
+  <div class="modal">
+    <div class="mo-t" id="res-mo-t">居住者を追加</div>
+    <div class="mr"><label class="fl">部屋番号</label><input class="fi" id="m-room" type="text" placeholder="例：101"></div>
+    <div class="mr"><label class="fl">名前</label><input class="fi" id="m-name" type="text" placeholder="例：田中 太郎"></div>
+    <div class="mr">
+      <label class="fl">支払い状況（寮費）</label>
+      <div class="sgl">
+        <div class="so unpaid on" id="so-unpaid" onclick="selSt('unpaid')">❌<br>未払い</div>
+        <div class="so partial" id="so-partial" onclick="selSt('partial')">⚠️<br>一部</div>
+        <div class="so paid" id="so-paid" onclick="selSt('paid')">✅<br>済み</div>
+      </div>
+    </div>
+    <div class="mr" id="m-date-row" style="display:none"><label class="fl">振込日</label><input class="fi" id="m-date" type="date"></div>
+    <div class="mr" id="m-amount-row" style="display:none">
+      <label class="fl">💴 振込金額（住民申告）</label>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input class="fi" id="m-amount" type="number" min="0" placeholder="例：30000" style="margin-bottom:0;flex:1;">
+        <span style="color:var(--mut);font-size:.88rem;font-weight:700;white-space:nowrap;">円</span>
+      </div>
+    </div>
+    <div class="mr"><label class="fl">メモ（任意）</label><input class="fi" id="m-note" type="text" placeholder="分割払いなど"></div>
+    <div class="mo-actions">
+      <button class="btn-md" id="m-del" style="display:none" onclick="delRes()">削除</button>
+      <button class="btn-mc" onclick="closeModal('res-modal')">キャンセル</button>
+      <button class="btn-ms" onclick="saveRes()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- bill modal -->
+<div class="overlay" id="bill-modal" onclick="hov(event,'bill-modal')">
+  <div class="modal">
+    <div class="mo-t" id="bill-mo-t">費用項目を追加</div>
+    <div class="mr"><label class="fl">項目名</label><input class="fi" id="b-name" type="text" placeholder="例：合宿費、服代、試合参加費"></div>
+    <div class="mr">
+      <label class="fl">金額の設定方法</label>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="fb on" id="amt-fixed-btn" onclick="setAmtMode('fixed',this)" style="border-radius:8px">固定金額</button>
+        <button class="fb" id="amt-free-btn" onclick="setAmtMode('free',this)" style="border-radius:8px">住民が入力</button>
+      </div>
+    </div>
+    <div class="mr" id="b-fixed-row"><label class="fl">金額（円）</label><input class="fi" id="b-amount" type="number" placeholder="例：5000" min="0"></div>
+    <div class="mr" id="b-free-hint" style="display:none">
+      <div style="background:var(--yel-l);border-radius:10px;padding:10px 12px;font-size:.8rem;color:var(--yel);font-weight:600;">💡 住民が申告時に金額を自分で入力できます</div>
+    </div>
+    <div class="mr"><label class="fl">説明・補足（任意）</label><input class="fi" id="b-desc" type="text" placeholder="例：8月合宿、〇〇大会"></div>
+    <div class="mr">
+      <label class="fl">アイコン</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;" id="bill-icons"></div>
+    </div>
+    <div class="mr" style="border-top:1px solid var(--bdr);padding-top:10px;">
+      <div class="toggle-row">
+        <span class="toggle-label">住民に表示する（有効）</span>
+        <label class="toggle-sw"><input type="checkbox" id="b-active" checked><span></span></label>
+      </div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn-mc" onclick="closeModal('bill-modal')">キャンセル</button>
+      <button class="btn-ms" onclick="saveBill()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- bill detail modal -->
+<div class="overlay" id="bill-detail-modal" onclick="hov(event,'bill-detail-modal')">
+  <div class="modal wide">
+    <div class="mo-t" id="bd-title">支払い状況</div>
+    <div style="margin-bottom:12px;font-size:.82rem;color:var(--mut);" id="bd-sub"></div>
+    <div class="bdl" id="bd-list"></div>
+    <div class="mo-actions">
+      <button class="btn-mc" onclick="closeModal('bill-detail-modal')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- context menu -->
+<div id="ctx-backdrop" onclick="closeCtx()"></div>
+<div class="ctx-menu" id="ctx-menu">
+  <div class="ctx-item" id="ctx-edit" onclick="ctxEdit()">✏️ 編集する</div>
+  <div class="ctx-item" id="ctx-toggle" onclick="ctxToggle()">👁 表示切替</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item ctx-danger" onclick="ctxDelete()">🗑 削除する</div>
+</div>
+
+<!-- cancel report confirm modal -->
+<div class="overlay" id="cancel-modal">
+  <div class="modal" style="max-width:300px;text-align:center;">
+    <div style="font-size:2rem;margin-bottom:8px;">↩️</div>
+    <div class="mo-t" style="display:block;">申告を取り消しますか？</div>
+    <div style="font-size:.82rem;color:var(--mut);margin-bottom:20px;">未払いの状態に戻ります</div>
+    <div class="mo-actions">
+      <button class="btn-mc" onclick="closeModal('cancel-modal')">キャンセル</button>
+      <button class="btn-ms" style="background:var(--red);box-shadow:0 2px 8px rgba(220,38,38,.3);" onclick="confirmCancel()">取り消す</button>
+    </div>
+  </div>
+</div>
+
+<!-- confirm modal -->
+<div class="overlay" id="confirm-modal">
+  <div class="modal" style="max-width:300px;text-align:center;">
+    <div style="font-size:2rem;margin-bottom:8px;">🗑</div>
+    <div class="mo-t" style="justify-content:center;display:block;">この費用項目を削除しますか？</div>
+    <div style="font-size:.82rem;color:var(--mut);margin-bottom:20px;">各住民の支払い記録も消えます</div>
+    <div class="mo-actions">
+      <button class="btn-mc" onclick="closeModal('confirm-modal')">キャンセル</button>
+      <button class="btn-ms" style="background:var(--red);box-shadow:0 2px 8px rgba(220,38,38,.3);" onclick="confirmDelete()">削除する</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ════ FIREBASE CONFIG ════
+const firebaseConfig = {
+  apiKey: "AIzaSyALpE0cOQAKDWtYxyrNfxbhHgictT1O5aM",
+  authDomain: "nuwmoney.firebaseapp.com",
+  projectId: "nuwmoney",
+  storageBucket: "nuwmoney.firebasestorage.app",
+  messagingSenderId: "932714369453",
+  appId: "1:932714369453:web:c9716f23e02e0eb0865124"
+};
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// ════ CONFIG ════
+const ADMIN_PW = 'dorm2024'; // ← 変更可能
+const BILL_ICONS = ['💰','🏕️','👕','🏆','🎽','🏋️','🚌','🍱','📝','⚽','🏀','🎯','🎪','🎉','🛒','🎒','💊','🎫','🚿','🔧'];
+
+// ════ STATE (in-memory cache) ════
+let aYear=new Date().getFullYear(), aMon=new Date().getMonth();
+let aFilter='all', editResId=null, editBillId=null, viewBillId=null;
+let mSt='unpaid', selIcon='💰', selResId=null, curTab='members';
+let amtMode='fixed';
+let ctxBillId=null;
+let pressTimer=null;
+
+// in-memory cache
+let _residents=[], _bills=[], _payments={}, _bpayments={};
+let _cacheMonth='';
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+const mStr=(y,m)=>`${y}年 ${m+1}月`;
+const curMonKey=()=>`${aYear}-${String(aMon+1).padStart(2,'0')}`;
+const nowMonKey=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;};
+
+// ════ LOADING OVERLAY ════
+function showLoading(){document.getElementById('loading-overlay').style.display='flex';}
+function hideLoading(){document.getElementById('loading-overlay').style.display='none';}
+
+// ════ FIRESTORE HELPERS ════
+async function loadAllData(){
+  showLoading();
+  try{
+    // residents
+    const rSnap=await getDocs(collection(db,'residents'));
+    _residents=rSnap.docs.map(d=>({id:d.id,...d.data()}));
+    // bills
+    const bSnap=await getDocs(collection(db,'bills'));
+    _bills=bSnap.docs.map(d=>({id:d.id,...d.data()}));
+    // payments for current month
+    await loadMonthData(aYear,aMon);
+  }catch(e){console.error(e);}
+  hideLoading();
+}
+async function loadMonthData(y,m){
+  const mk=`${y}-${String(m+1).padStart(2,'0')}`;
+  // dorm payments
+  const pSnap=await getDocs(collection(db,`payments_${mk}`));
+  _payments={};
+  pSnap.docs.forEach(d=>{_payments[d.id]=d.data();});
+  // bill payments
+  const bpSnap=await getDocs(collection(db,`bpayments_${mk}`));
+  _bpayments={};
+  bpSnap.docs.forEach(d=>{_bpayments[d.id]=d.data();});
+  _cacheMonth=mk;
+}
+
+// sync helpers
+const loadR=()=>_residents;
+const loadB=()=>_bills;
+const loadP=()=>_payments;
+const loadBP=()=>_bpayments;
+
+async function saveR(arr){
+  _residents=arr;
+  // handled per-item in add/edit/delete
+}
+async function addResident(r){
+  await setDoc(doc(db,'residents',r.id),{room:r.room,name:r.name});
+  _residents.push(r);
+}
+async function updateResident(r){
+  await setDoc(doc(db,'residents',r.id),{room:r.room,name:r.name});
+  const i=_residents.findIndex(x=>x.id===r.id);
+  if(i!==-1)_residents[i]=r;
+}
+async function removeResident(id){
+  await deleteDoc(doc(db,'residents',id));
+  _residents=_residents.filter(r=>r.id!==id);
+  // remove from all payment collections
+  const cols=Object.keys(await getAllPaymentCols());
+  for(const c of cols){
+    try{await deleteDoc(doc(db,c,id));}catch(e){}
+  }
+}
+async function getAllPaymentCols(){return {};}// placeholder
+
+async function saveBills(arr){
+  _bills=arr;
+}
+async function addBill(b){
+  await setDoc(doc(db,'bills',b.id),b);
+  _bills.push(b);
+}
+async function updateBill(b){
+  await setDoc(doc(db,'bills',b.id),b);
+  const i=_bills.findIndex(x=>x.id===b.id);
+  if(i!==-1)_bills[i]=b;
+}
+async function removeBill(id){
+  await deleteDoc(doc(db,'bills',id));
+  _bills=_bills.filter(b=>b.id!==id);
+}
+
+async function savePayment(y,m,resId,data){
+  const mk=`${y}-${String(m+1).padStart(2,'0')}`;
+  await setDoc(doc(db,`payments_${mk}`,resId),data);
+  _payments[resId]=data;
+}
+async function saveBPayment(y,m,resId,data){
+  const mk=`${y}-${String(m+1).padStart(2,'0')}`;
+  await setDoc(doc(db,`bpayments_${mk}`,resId),data);
+  _bpayments[resId]=data;
+}
+
+// ════ PAGE NAV ════
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='pg-admin') renderAdmin();
+  if(id==='pg-resident') initRes();
+  if(id==='pg-top') resetRes();
+}
+
+// ════ LOGIN ════
+function tryLogin(){
+  if(document.getElementById('pw').value===ADMIN_PW){
+    document.getElementById('pw').value='';
+    document.getElementById('pw-err').style.display='none';
+    go('pg-admin');
+  } else {
+    document.getElementById('pw-err').style.display='block';
+    document.getElementById('pw').select();
+  }
+}
+
+// ════ ADMIN TABS ════
+function switchTab(t){
+  curTab=t;
+  document.getElementById('tab-members').classList.toggle('on',t==='members');
+  document.getElementById('tab-bills').classList.toggle('on',t==='bills');
+  document.getElementById('tc-members').style.display=t==='members'?'block':'none';
+  document.getElementById('tc-bills').style.display=t==='bills'?'block':'none';
+  if(t==='bills') renderBills();
+}
+
+// ════ MONTH ════
+async function chMonth(d){
+  aMon+=d;
+  if(aMon>11){aMon=0;aYear++;}
+  if(aMon<0){aMon=11;aYear--;}
+  showLoading();
+  await loadMonthData(aYear,aMon);
+  hideLoading();
+  renderAdmin();
+}
+
+// ════ ADMIN MEMBERS ════
+function setFilter(f,btn){
+  aFilter=f;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderAdmin();
+}
+function renderAdmin(){
+  document.getElementById('admin-mlbl').textContent=mStr(aYear,aMon);
+  if(curTab==='bills'){renderBills();return;}
+  const R=loadR(),P=loadP();
+  const q=document.getElementById('a-search').value.trim().toLowerCase();
+  let paid=0,unpaid=0,partial=0;
+  R.forEach(r=>{const s=(P[r.id]||{}).status||'unpaid';if(s==='paid')paid++;else if(s==='partial')partial++;else unpaid++;});
+  document.getElementById('a-paid').textContent=paid;
+  document.getElementById('a-unpaid').textContent=unpaid+partial;
+  document.getElementById('a-total').textContent=R.length;
+  const pct=R.length?Math.round(paid/R.length*100):0;
+  document.getElementById('a-prog').style.width=pct+'%';
+  document.getElementById('a-prog-lbl').textContent=`振込済 ${pct}%（${paid} / ${R.length} 人）`;
+  let list=R.filter(r=>{
+    const s=(P[r.id]||{}).status||'unpaid';
+    if(aFilter==='paid'&&s!=='paid')return false;
+    if(aFilter==='unpaid'&&s==='paid')return false;
+    if(q&&!r.name.toLowerCase().includes(q)&&!r.room.toLowerCase().includes(q))return false;
+    return true;
+  });
+  const ord={unpaid:0,partial:1,paid:2};
+  list.sort((a,b)=>{const sa=(P[a.id]||{}).status||'unpaid',sb=(P[b.id]||{}).status||'unpaid';if(ord[sa]!==ord[sb])return ord[sa]-ord[sb];return a.room.localeCompare(b.room,'ja',{numeric:true});});
+  const ico={paid:'✅',unpaid:'❌',partial:'⚠️'},lbl={paid:'振込済',unpaid:'未払い',partial:'一部払い'};
+  const g=document.getElementById('admin-grid');
+  if(!list.length){g.innerHTML='<div class="empty-st">該当なし</div>';return;}
+  g.innerHTML=list.map(r=>{
+    const p=P[r.id]||{},s=p.status||'unpaid';
+    return `<div class="rc ${s}" onclick="openResEdit('${r.id}')">
+      <div class="rc-badge">${ico[s]}</div>
+      <div class="rc-room">${r.room}号室</div>
+      <div class="rc-name">${r.name}</div>
+      <span class="rc-chip">${lbl[s]}</span>
+      ${p.amount?`<div class="rc-date">💴 ¥${Number(p.amount).toLocaleString()}</div>`:''}
+      ${p.date?`<div class="rc-date">📅 ${p.date}</div>`:''}
+      ${p.note?`<div class="rc-date">📝 ${p.note}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function openResModal(){
+  editResId=null;
+  document.getElementById('res-mo-t').textContent='居住者を追加';
+  ['m-room','m-name','m-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('m-date').value='';
+  document.getElementById('m-amount').value='';
+  document.getElementById('m-del').style.display='none';
+  selSt('unpaid'); openModal('res-modal');
+}
+function openResEdit(id){
+  editResId=id;
+  const r=loadR().find(x=>x.id===id);if(!r)return;
+  const p=(loadP()[id])||{};
+  document.getElementById('res-mo-t').textContent=`${r.room}号室 - ${r.name}`;
+  document.getElementById('m-room').value=r.room;
+  document.getElementById('m-name').value=r.name;
+  document.getElementById('m-date').value=p.date||'';
+  document.getElementById('m-note').value=p.note||'';
+  document.getElementById('m-amount').value=p.amount||'';
+  document.getElementById('m-del').style.display='block';
+  selSt(p.status||'unpaid'); openModal('res-modal');
+}
+function selSt(s){
+  mSt=s;
+  ['paid','unpaid','partial'].forEach(x=>document.getElementById('so-'+x).classList.toggle('on',x===s));
+  const show=s!=='unpaid';
+  document.getElementById('m-date-row').style.display=show?'block':'none';
+  document.getElementById('m-amount-row').style.display=show?'block':'none';
+}
+async function saveRes(){
+  const room=document.getElementById('m-room').value.trim();
+  const name=document.getElementById('m-name').value.trim();
+  const date=document.getElementById('m-date').value;
+  const note=document.getElementById('m-note').value.trim();
+  const amt=parseInt(document.getElementById('m-amount').value)||0;
+  if(!room||!name){alert('部屋番号と名前を入力してください');return;}
+  showLoading();
+  if(editResId){
+    await updateResident({id:editResId,room,name});
+    const pData={status:mSt,date,note,amount:amt||undefined};
+    await savePayment(aYear,aMon,editResId,pData);
+  } else {
+    const id=uid();
+    await addResident({id,room,name});
+  }
+  hideLoading();
+  closeModal('res-modal');renderAdmin();
+}
+async function delRes(){
+  if(!editResId||!confirm('削除しますか？'))return;
+  showLoading();
+  await removeResident(editResId);
+  hideLoading();
+  closeModal('res-modal');renderAdmin();
+}
+
+// ════ BILLS ════
+function setAmtMode(mode, btn){
+  amtMode=mode;
+  document.getElementById('amt-fixed-btn').classList.toggle('on',mode==='fixed');
+  document.getElementById('amt-free-btn').classList.toggle('on',mode==='free');
+  document.getElementById('b-fixed-row').style.display=mode==='fixed'?'block':'none';
+  document.getElementById('b-free-hint').style.display=mode==='free'?'block':'none';
+}
+function initBillIcons(){
+  document.getElementById('bill-icons').innerHTML=BILL_ICONS.map(ic=>`<span class="cp ${ic===selIcon?'on':''}" onclick="pickIcon('${ic}')">${ic}</span>`).join('');
+}
+function pickIcon(ic){
+  selIcon=ic;
+  document.querySelectorAll('.cp').forEach(el=>el.classList.toggle('on',el.textContent===ic));
+}
+function openBillModal(){
+  editBillId=null;
+  document.getElementById('bill-mo-t').textContent='費用項目を追加';
+  ['b-name','b-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('b-amount').value='';
+  document.getElementById('b-active').checked=true;
+  selIcon='💰'; setAmtMode('fixed',null); initBillIcons();
+  openModal('bill-modal');
+}
+function openBillEdit(id){
+  editBillId=id;
+  const b=loadB().find(x=>x.id===id);if(!b)return;
+  document.getElementById('bill-mo-t').textContent='費用項目を編集';
+  document.getElementById('b-name').value=b.name;
+  document.getElementById('b-amount').value=b.amount||'';
+  document.getElementById('b-desc').value=b.desc||'';
+  document.getElementById('b-active').checked=b.active!==false;
+  selIcon=b.icon||'💰';
+  setAmtMode(b.amtMode||'fixed',null);
+  initBillIcons();
+  openModal('bill-modal');
+}
+async function saveBill(){
+  const name=document.getElementById('b-name').value.trim();
+  const amount=amtMode==='fixed'?parseInt(document.getElementById('b-amount').value)||0:0;
+  const desc=document.getElementById('b-desc').value.trim();
+  const active=document.getElementById('b-active').checked;
+  if(!name){alert('項目名を入力してください');return;}
+  showLoading();
+  const obj={name,amount,desc,icon:selIcon,active,amtMode};
+  if(editBillId){
+    await updateBill({id:editBillId,...obj});
+  } else {
+    await addBill({id:uid(),...obj});
+  }
+  hideLoading();
+  closeModal('bill-modal');renderBills();
+}
+
+function renderBills(){
+  const bills=loadB(), R=loadR();
+  const el=document.getElementById('bill-list');
+  const em=document.getElementById('bill-empty');
+  if(!bills.length){el.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  const BP=loadBP();
+  el.innerHTML=bills.map(b=>{
+    const paid=R.filter(r=>{const e=(BP[r.id]||{})[b.id];return e==='paid'||(typeof e==='object'&&e&&e.status==='paid');}).length;
+    const pct=R.length?Math.round(paid/R.length*100):0;
+    return `<div class="bill-card ${b.active===false?'inactive-card':''}"
+      id="bc-${b.id}"
+      onclick="openBillDetail('${b.id}')"
+      oncontextmenu="openCtx(event,'${b.id}')"
+    >
+      <div class="bc-header">
+        <div>
+          <div class="bc-name">${b.icon} ${b.name}</div>
+          ${b.desc?`<div class="bc-desc">${b.desc}</div>`:''}
+        </div>
+        <div class="bc-amount">${b.amtMode==='free'?'各自入力':`¥${Number(b.amount).toLocaleString()}`}</div>
+      </div>
+      <div class="bc-meta">
+        <span class="bc-chip ${b.active!==false?'active':'inactive'}">${b.active!==false?'✅ 表示中':'⏸ 非表示'}</span>
+        <div class="bp-mini">
+          <div class="bp-bg"><div class="bp-fill" style="width:${pct}%"></div></div>
+          <div class="bp-lbl">${paid}/${R.length}人 済み</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  loadB().forEach(b=>{
+    const el=document.getElementById('bc-'+b.id);
+    if(!el) return;
+    el.addEventListener('touchstart', e=>startPress(e,b.id), {passive:false});
+    el.addEventListener('touchend',   ()=>endPress(),         {passive:true});
+    el.addEventListener('touchmove',  ()=>endPress(),         {passive:true});
+  });
+}
+
+function openBillDetail(id){
+  viewBillId=id;
+  const b=loadB().find(x=>x.id===id);if(!b)return;
+  const R=loadR(), BP=loadBP();
+  document.getElementById('bd-title').textContent=`${b.icon} ${b.name} ─ ${mStr(aYear,aMon)}`;
+  const amtLabel=b.amtMode==='free'?'金額：各自入力':`¥${Number(b.amount).toLocaleString()}`;
+  document.getElementById('bd-sub').textContent=amtLabel+(b.desc?`　${b.desc}`:'');
+  const sorted=[...R].sort((a,c)=>a.room.localeCompare(c.room,'ja',{numeric:true}));
+  document.getElementById('bd-list').innerHTML=sorted.map(r=>{
+    const entry=(BP[r.id]||{})[id];
+    const isPaid=entry==='paid'||(typeof entry==='object'&&entry&&entry.status==='paid');
+    const paidAmt=typeof entry==='object'&&entry?entry.amount:null;
+    return `<div class="bdl-item">
+      <div class="bdl-name">${r.room}号室 ${r.name}${paidAmt?`<span style="color:var(--pri);font-size:.72rem;margin-left:4px">¥${Number(paidAmt).toLocaleString()}</span>`:''}</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="bdl-s ${isPaid?'paid':'unpaid'}">${isPaid?'✅ 済み':'❌ 未払い'}</span>
+        <button class="bdl-toggle" onclick="toggleBillPay('${r.id}','${id}')">${isPaid?'未払いに戻す':'済みにする'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  openModal('bill-detail-modal');
+}
+async function toggleBillPay(rid,bid){
+  const BP=loadBP();
+  const cur=(BP[rid]||{})[bid];
+  const isPaid=cur==='paid'||(typeof cur==='object'&&cur&&cur.status==='paid');
+  const newEntry=isPaid?'unpaid':'paid';
+  const resEntry=BP[rid]?{...BP[rid]}:{};
+  resEntry[bid]=newEntry;
+  showLoading();
+  await saveBPayment(aYear,aMon,rid,resEntry);
+  hideLoading();
+  openBillDetail(bid);renderBills();
+}
+
+// ════ CONTEXT MENU ════
+function openCtx(e,id){
+  e.preventDefault();
+  ctxBillId=id;
+  const b=loadB().find(x=>x.id===id);
+  document.getElementById('ctx-toggle').textContent=b&&b.active!==false?'⏸ 非表示にする':'✅ 表示中にする';
+  const menu=document.getElementById('ctx-menu');
+  menu.style.left=Math.min(e.clientX, window.innerWidth-190)+'px';
+  menu.style.top=Math.min(e.clientY, window.innerHeight-160)+'px';
+  menu.classList.add('open');
+  document.getElementById('ctx-backdrop').classList.add('open');
+}
+function startPress(e,id){
+  e.preventDefault();
+  endPress();
+  const touch=e.touches[0];
+  pressTimer=setTimeout(()=>{
+    openCtx({preventDefault:()=>{},clientX:touch.clientX,clientY:touch.clientY},id);
+    if(navigator.vibrate) navigator.vibrate(40);
+  },500);
+  const card=document.getElementById('bc-'+id);
+  if(card) card.classList.add('pressing');
+}
+function endPress(){
+  if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
+  document.querySelectorAll('.bill-card.pressing').forEach(c=>c.classList.remove('pressing'));
+}
+function closeCtx(){
+  document.getElementById('ctx-menu').classList.remove('open');
+  document.getElementById('ctx-backdrop').classList.remove('open');
+}
+function ctxEdit(){ closeCtx(); openBillEdit(ctxBillId); }
+async function ctxToggle(){
+  closeCtx();
+  const b=loadB().find(x=>x.id===ctxBillId);if(!b)return;
+  showLoading();
+  await updateBill({...b,active:b.active===false?true:false});
+  hideLoading();
+  renderBills();
+}
+function ctxDelete(){
+  closeCtx();
+  openModal('confirm-modal');
+}
+async function confirmDelete(){
+  closeModal('confirm-modal');
+  const targetId=ctxBillId;
+  if(!targetId) return;
+  showLoading();
+  await removeBill(targetId);
+  // clean up bpayments
+  const BP=loadBP();
+  const updated={};
+  for(const rid of Object.keys(BP)){
+    if(BP[rid]&&BP[rid][targetId]){
+      const e={...BP[rid]};delete e[targetId];
+      updated[rid]=e;
+      await saveBPayment(aYear,aMon,rid,e);
+    }
+  }
+  hideLoading();
+  ctxBillId=null;
+  renderBills();
+}
+
+// ════ MODAL HELPERS ════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function hov(e,id){if(e.target.id===id)closeModal(id);}
+
+// ════ CANCEL PAYMENT ════
+let cancelTarget=null;
+function askCancelPayment(resId,billId,type){
+  cancelTarget={resId,billId,type};
+  openModal('cancel-modal');
+}
+async function confirmCancel(){
+  closeModal('cancel-modal');
+  if(!cancelTarget) return;
+  const {resId,billId,type}=cancelTarget;
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  showLoading();
+  if(type==='dorm'){
+    await savePayment(y,m,resId,{status:'unpaid',date:'',note:'',amount:0});
+  } else {
+    const BP=loadBP();
+    const resEntry=BP[resId]?{...BP[resId]}:{};
+    delete resEntry[billId];
+    await saveBPayment(y,m,resId,resEntry);
+  }
+  hideLoading();
+  cancelTarget=null;
+  await loadMonthData(y,m);
+  showResResult(selResId);
+}
+
+// ════ RESIDENT PAGE ════
+function initRes(){
+  const now=new Date();
+  document.getElementById('res-mbadge').textContent=`📅 ${now.getFullYear()}年 ${now.getMonth()+1}月分`;
+  resetRes();
+}
+function resetRes(){
+  if(document.getElementById('res-ni')) document.getElementById('res-ni').value='';
+  if(document.getElementById('res-nf')) document.getElementById('res-nf').style.display='none';
+  if(document.getElementById('res-multi')) document.getElementById('res-multi').classList.remove('show');
+  if(document.getElementById('res-result')) document.getElementById('res-result').classList.remove('show');
+  selResId=null;
+}
+function onNiInput(){
+  document.getElementById('res-nf').style.display='none';
+  document.getElementById('res-multi').classList.remove('show');
+  document.getElementById('res-result').classList.remove('show');
+}
+async function searchRes(){
+  const q=document.getElementById('res-ni').value.trim();
+  if(!q)return;
+  // load fresh month data for current month
+  const now=new Date();
+  showLoading();
+  await loadMonthData(now.getFullYear(),now.getMonth());
+  hideLoading();
+  const matches=loadR().filter(r=>r.name.includes(q));
+  document.getElementById('res-nf').style.display='none';
+  document.getElementById('res-multi').classList.remove('show');
+  document.getElementById('res-result').classList.remove('show');
+  if(!matches.length){ document.getElementById('res-nf').style.display='block';}
+  else if(matches.length===1){ showResResult(matches[0].id);}
+  else {
+    document.getElementById('res-matches').innerHTML=matches.map(r=>`<div class="match-item" onclick="showResResult('${r.id}')"><div><div class="mi-name">${r.name}</div><div class="mi-room">${r.room}号室</div></div><span>›</span></div>`).join('');
+    document.getElementById('res-multi').classList.add('show');
+  }
+}
+
+function showResResult(id){
+  selResId=id;
+  document.getElementById('res-multi').classList.remove('show');
+  const r=loadR().find(x=>x.id===id);if(!r)return;
+  const now=new Date();
+  const P=loadP(), BP=loadBP();
+  const bills=loadB().filter(b=>b.active!==false);
+  document.getElementById('res-who').textContent=r.name+' さん';
+  document.getElementById('res-room-lbl').textContent=`${r.room}号室`;
+  const dormP=P[id]||{}, dormS=dormP.status||'unpaid';
+  let html='';
+  html+=buildPayItem({id:'dorm-fee',icon:'🏠',name:'寮費',amtMode:'free',desc:'毎月の寮費',amount:0},id,dormS,'dorm',dormP);
+  bills.forEach(b=>{
+    const entry=(BP[id]||{})[b.id];
+    const isPaid=entry==='paid'||(typeof entry==='object'&&entry&&entry.status==='paid');
+    html+=buildPayItem(b,id,isPaid?'paid':'unpaid','bill',entry||{});
+  });
+  document.getElementById('res-pay-items').innerHTML=html;
+  const outer=document.getElementById('res-result');
+  outer.classList.add('show');
+  const uc=document.getElementById('user-card');
+  uc.classList.remove('pop');void uc.offsetWidth;uc.classList.add('pop');
+}
+
+function buildPayItem(bill, resId, status, type, payEntry){
+  const isPaid=status==='paid';
+  const bId=bill.id, tid=`${type}-${bId}`;
+  const isFree=bill.amtMode==='free'||type==='dorm';
+  const savedAmt=typeof payEntry==='object'&&payEntry?payEntry.amount:null;
+  const amtDisplay=isFree?(savedAmt?`¥${Number(savedAmt).toLocaleString()}`:'金額：自由入力'):`¥${Number(bill.amount).toLocaleString()}`;
+  let body='';
+  if(!isPaid){
+    const amtField=isFree
+      ?`<div class="pi-amount-row"><span class="pi-amount-label">振込金額</span><input class="pi-amount-input" id="amt-${tid}" type="number" min="0" placeholder="金額を入力"><span class="pi-amount-yen">円</span></div>`
+      :`<div class="pi-amount-row"><span class="pi-amount-label">金額</span><span class="pi-amount-fixed">¥${Number(bill.amount).toLocaleString()}</span></div>`;
+    body=`<div class="pi-amount-area">${amtField}<button class="btn-report" style="margin:10px 0 0;width:100%;" onclick="reportPayment('${resId}','${bId}','${type}')">✅ 振り込みました！</button></div>`;
+  } else {
+    body=`<div class="pi-paid-note"><span style="font-size:.78rem;color:var(--grn);font-weight:700;">✅ 申告済み${savedAmt?`<span class="pi-paid-amount">¥${Number(savedAmt).toLocaleString()}</span>`:''}</span><button class="btn-cancel-report" onclick="askCancelPayment('${resId}','${bId}','${type}')">↩️ 取り消す</button></div>`;
+  }
+  return `<div class="pay-item ${isPaid?'paid':'unpaid'}" id="item-${tid}">
+    <div class="pi-head">
+      <div class="pi-l"><div class="pi-ico">${bill.icon}</div><div class="pi-info"><div class="pi-name">${bill.name}</div><div class="pi-hint">${amtDisplay}</div></div></div>
+      <div class="pi-r"><div class="pi-sbadge ${isPaid?'paid':'unpaid'}" id="badge-${tid}">${isPaid?'✅ 済み':'❌ 未払い'}</div></div>
+    </div>${body}</div>`;
+}
+
+async function reportPayment(resId,billId,type){
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  const today=`${y}-${String(m+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const tid=`${type}-${billId}`;
+  const amtInput=document.getElementById(`amt-${tid}`);
+  const bill=type==='dorm'?{amtMode:'free'}:loadB().find(b=>b.id===billId)||{};
+  const isFree=bill.amtMode==='free'||type==='dorm';
+  const amtVal=amtInput?parseInt(amtInput.value)||0:bill.amount||0;
+  if(isFree&&amtVal===0){alert('金額を入力してください');if(amtInput)amtInput.focus();return;}
+  showLoading();
+  if(type==='dorm'){
+    await savePayment(y,m,resId,{status:'paid',date:today,note:'保護者が自己申告',amount:amtVal});
+  } else {
+    const BP=loadBP();
+    const resEntry=BP[resId]?{...BP[resId]}:{};
+    resEntry[billId]={status:'paid',date:today,amount:amtVal};
+    await saveBPayment(y,m,resId,resEntry);
+  }
+  hideLoading();
+  const itemEl=document.getElementById(`item-${tid}`);
+  if(itemEl){
+    itemEl.className='pay-item paid';
+    const badge=document.getElementById(`badge-${tid}`);
+    if(badge){badge.className='pi-sbadge paid';badge.textContent='✅ 済み';}
+    const amtArea=itemEl.querySelector('.pi-amount-area');
+    if(amtArea){
+      const note=document.createElement('div');
+      note.className='pi-paid-note';
+      note.innerHTML=`<span style="font-size:.78rem;color:var(--grn);font-weight:700;">✅ 申告済み<span class="pi-paid-amount">¥${Number(amtVal).toLocaleString()}</span></span><button class="btn-cancel-report" onclick="askCancelPayment('${resId}','${billId}','${type}')">↩️ 取り消す</button>`;
+      amtArea.replaceWith(note);
+    }
+    itemEl.classList.remove('pop');void itemEl.offsetWidth;itemEl.classList.add('pop');
+  }
+}
+
+// ════ INIT ════
+window.go=go; window.tryLogin=tryLogin; window.switchTab=switchTab; window.chMonth=chMonth;
+window.setFilter=setFilter; window.renderAdmin=renderAdmin; window.openResModal=openResModal;
+window.openResEdit=openResEdit; window.selSt=selSt; window.saveRes=saveRes; window.delRes=delRes;
+window.setAmtMode=setAmtMode; window.pickIcon=pickIcon; window.openBillModal=openBillModal;
+window.openBillEdit=openBillEdit; window.saveBill=saveBill; window.openBillDetail=openBillDetail;
+window.toggleBillPay=toggleBillPay; window.openCtx=openCtx; window.startPress=startPress;
+window.endPress=endPress; window.closeCtx=closeCtx; window.ctxEdit=ctxEdit; window.ctxToggle=ctxToggle;
+window.ctxDelete=ctxDelete; window.confirmDelete=confirmDelete; window.openModal=openModal;
+window.closeModal=closeModal; window.hov=hov; window.askCancelPayment=askCancelPayment;
+window.confirmCancel=confirmCancel; window.onNiInput=onNiInput; window.searchRes=searchRes;
+window.showResResult=showResResult; window.reportPayment=reportPayment;
+
+(async()=>{
+  showLoading();
+  await loadAllData();
+  hideLoading();
+})();
+</script>
+</body>
+</html>
